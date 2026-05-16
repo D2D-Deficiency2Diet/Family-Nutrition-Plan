@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D2D Smart Family Nutrition Assessment</title>
+
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --secondary: #2e7d32;
+      --accent: #ff6f00;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #212121;
+      --muted: #666;
+      --border: #dfe3e8;
+      --danger: #c62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 120px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 22px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    .header h1 {
+      font-size: 1.4rem;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      font-size: 0.92rem;
+      opacity: 0.95;
+    }
+
+    .progress {
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 10px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffd54f;
+      transition: 0.3s;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: auto;
+      padding: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      border-left: 5px solid var(--primary);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .note {
+      background: #fff8e1;
+      border-left: 4px solid var(--accent);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .danger {
+      background: #ffebee;
+      border-left: 4px solid var(--danger);
+    }
+
+    .row {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem;
+      background: #fafafa;
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--secondary);
+      background: white;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .check {
+      background: #f7f7f7;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 160px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .member {
+      background: #f1f8e9;
+      border: 1px solid #c8e6c9;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .member-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .member-title {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-green {
+      background: var(--primary);
+      color: white;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      padding: 14px;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.12);
+      display: flex;
+      gap: 12px;
+    }
+
+    .footer button {
+      flex: 1;
+    }
+
+    @media(max-width:768px){
+      .grid-2,
+      .grid-3{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>D2D — Deficiency to Diet Protocol</h1>
+  <p>AI Powered Family Nutrition & Smart Monthly Ration Assessment</p>
+
+  <div class="progress">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Welcome to D2D</h2>
+    <div class="sub">This assessment helps D2D AI understand your family's food habits, nutritional gaps, lifestyle patterns and health risks to generate a smart monthly nutrition recommendation.</div>
+
+    <div class="note">
+      D2D is a nutrition and food optimization platform. It does not replace medical treatment or your doctor's advice.
+    </div>
+  </div>
+
+  <div class="card section">
+    <h2>1. Family Snapshot</h2>
+    <div class="sub">Basic household and food ecosystem understanding</div>
+
+    <div class="grid-2">
+      <div class="row">
+        <label>Family Head Name</label>
+        <input type="text" placeholder="Enter full name">
+      </div>
+
+      <div class="row">
+        <label>Mobile Number</label>
+        <input type="tel" placeholder="10-digit mobile number">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="row">
+        <label>Area / Colony in Patna</label>
+        <input type="text" placeholder="Example: Kankarbagh, Boring Road">
+      </div>
+
+      <div class="row">
+        <label>Total Family Members</label>
+        <input type="number" placeholder="Example: 5">
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Family Type</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox"> Nuclear Family</label>
+        <label class="check"><input type="checkbox"> Joint Family</label>
+        <label class="check"><input type="checkbox"> Elderly Members Present</label>
+        <label class="check"><input type="checkbox"> Children Below 12</label>
+        <label class="check"><input type="checkbox"> Working Couple</label>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Food Preference</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox"> Vegetarian</label>
+        <label class="check"><input type="checkbox"> Eggetarian</label>
+        <label class="check"><input type="checkbox"> Non Vegetarian</label>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Approximate Monthly Food & Grocery Budget</label>
+      <select>
+        <option>Select</option>
+        <option>₹5,000 – 10,000</option>
+        <option>₹10,000 – 20,000</option>
+        <option>₹20,000 – 35,000</option>
+        <option>₹35,000+</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card section">
+    <h2>2. Family Members</h2>
+    <div class="sub">Add all members eating from the same kitchen</div>
+
+    <div id="memberContainer"></div>
+
+    <button class="btn btn-green" onclick="addMember()">+ Add Family Member</button>
+  </div>
+
+  <div class="card section">
+    <h2>3. Current Food Reality</h2>
+    <div class="sub">Describe actual food habits honestly. D2D AI analyzes behavior patterns, not perfect diets.</div>
+
+    <div class="row">
+      <label>Describe your family's normal breakfast on weekdays.</label>
+      <textarea placeholder="Mention timing, tea/coffee, sugar, paratha, bread, eggs, poha, quantity etc."></textarea>
+    </div>
+
+    <div class="row">
+      <label>Describe your family's normal lunch.</label>
+      <textarea placeholder="Mention rice/roti quantity, dal, sabji, curd, salad, outside food, office lunch etc."></textarea>
+    </div>
+
+    <div class="row">
+      <label>Describe your family's normal dinner.</label>
+      <textarea placeholder="Mention dinner timing, heavy/light food, rice at night, snacks etc."></textarea>
+    </div>
+
+    <div class="row">
+      <label>Describe snacks, tea, sweets and packaged foods consumed during the day.</label>
+      <textarea placeholder="Mention biscuits, namkeen, bakery items, cold drinks, sweets, fried foods, tea frequency etc."></textarea>
+    </div>
+
+    <div class="row">
+      <label>What foods does your family consume most frequently every week?</label>
+      <textarea placeholder="Example: Rice daily, potato frequently, chicken Sunday, samosa 2-3 times weekly etc."></textarea>
+    </div>
+
+    <div class="row">
+      <label>What healthy foods does your family dislike or avoid?</label>
+      <textarea placeholder="Example: Salad, fruits, green vegetables, oats, dal etc."></textarea>
+    </div>
+
+    <div class="row">
+      <label>Which foods can your family NEVER stop eating?</label>
+      <textarea placeholder="Example: Rice at night, sweets, chai, fried snacks, chicken etc."></textarea>
+    </div>
+  </div>
+
+  <div class="card section">
+    <h2>4. Kitchen Intelligence</h2>
+    <div class="sub">D2D AI uses kitchen patterns to understand inflammation, protein quality and metabolic risks.</div>
+
+    <div class="row">
+      <label>Main Cooking Oils Used</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox"> Mustard Oil</label>
+        <label class="check"><input type="checkbox"> Refined Oil</label>
+        <label class="check"><input type="checkbox"> Soybean Oil</label>
+        <label class="check"><input type="checkbox"> Sunflower Oil</label>
+        <label class="check"><input type="checkbox"> Groundnut Oil</label>
+        <label class="check"><input type="checkbox"> Desi Ghee</label>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="row">
+        <label>Type of Wheat/Atta Used</label>
+        <select>
+          <option>Select</option>
+          <option>Local Chakki Atta</option>
+          <option>Packet Whole Wheat</option>
+          <option>Maida Mixed</option>
+          <option>Multigrain</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label>Type of Rice Used</label>
+        <select>
+          <option>Select</option>
+          <option>Polished White Rice</option>
+          <option>Usna Rice</option>
+          <option>Basmati</option>
+          <option>Brown Rice</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="row">
+        <label>Approximate Tea Consumption Daily</label>
+        <select>
+          <option>Select</option>
+          <option>1-2 cups</option>
+          <option>3-5 cups</option>
+          <option>6-10 cups</option>
+          <option>10+ cups</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label>Approximate Sugar Consumption</label>
+        <select>
+          <option>Select</option>
+          <option>Very Low</option>
+          <option>Moderate</option>
+          <option>High</option>
+          <option>Very High</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Who mainly cooks food at home?</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox"> Mother/Wife</label>
+        <label class="check"><input type="checkbox"> Maid</label>
+        <label class="check"><input type="checkbox"> Shared Cooking</label>
+        <label class="check"><input type="checkbox"> Outside Tiffin</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card section">
+    <h2>5. Lifestyle & Health Behavior</h2>
+
+    <div class="grid-2">
+      <div class="row">
+        <label>Average Sleep Timing</label>
+        <input type="text" placeholder="Example: 12 AM to 6 AM">
+      </div>
+
+      <div class="row">
+        <label>Stress Level</label>
+        <select>
+          <option>Select</option>
+          <option>Low</option>
+          <option>Moderate</option>
+          <option>High</option>
+          <option>Very High</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Physical Activity Level</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox"> Sedentary</label>
+        <label class="check"><input type="checkbox"> Walking</label>
+        <label class="check"><input type="checkbox"> Gym</label>
+        <label class="check"><input type="checkbox"> Yoga</label>
+        <label class="check"><input type="checkbox"> Physical Labour</label>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>What causes the highest stress in family life currently?</label>
+      <textarea placeholder="Example: Work pressure, children's studies, business tension, sleep issues etc."></textarea>
+    </div>
+
+    <div class="row">
+      <label>Screen time and mobile usage in children/adults</label>
+      <textarea placeholder="Example: Children 4-5 hours mobile daily, father office laptop 10 hours etc."></textarea>
+    </div>
+  </div>
+
+  <div class="card section">
+    <h2>6. Health Conditions & Reports</h2>
+
+    <div class="note danger">
+      Upload reports if available. AI will automatically extract lab values and generate nutrition analysis.
+    </div>
+
+    <div class="row">
+      <label>Current Known Conditions in Family</label>
+
+      <div class="checks">
+        <label class="check"><input type="checkbox"> Diabetes</label>
+        <label class="check"><input type="checkbox"> Thyroid</label>
+        <label class="check"><input type="checkbox"> Fatty Liver</label>
+        <label class="check"><input type="checkbox"> High BP</label>
+        <label class="check"><input type="checkbox"> Obesity</label>
+        <label class="check"><input type="checkbox"> Joint Pain</label>
+        <label class="check"><input type="checkbox"> PCOS</label>
+        <label class="check"><input type="checkbox"> Hair Fall</label>
+        <label class="check"><input type="checkbox"> Acidity</label>
+        <label class="check"><input type="checkbox"> Constipation</label>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Upload Blood Reports</label>
+      <input type="file" multiple>
+    </div>
+
+    <div class="row">
+      <label>Upload Current Medicine Photos</label>
+      <input type="file" multiple>
+    </div>
+
+    <div class="row">
+      <label>Describe current medicines or supplements used regularly.</label>
+      <textarea placeholder="Example: Thyroid medicine daily, diabetes medicine after breakfast, calcium tablets etc."></textarea>
+    </div>
+  </div>
+
+  <div class="card section">
+    <h2>7. Food Change Readiness</h2>
+    <div class="sub">This helps D2D AI create realistic recommendations instead of impossible diets.</div>
+
+    <div class="row">
+      <label>How much change is your family realistically willing to make?</label>
+
+      <div class="checks">
+        <label class="check"><input type="radio" name="change"> Very Small Changes Only</label>
+        <label class="check"><input type="radio" name="change"> Moderate Changes</label>
+        <label class="check"><input type="radio" name="change"> Serious Health Transformation</label>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Primary Goals</label>
+
+      <div class="checks">
+        <label class="check"><input type="checkbox"> Better Energy</label>
+        <label class="check"><input type="checkbox"> Weight Management</label>
+        <label class="check"><input type="checkbox"> Better Sugar Control</label>
+        <label class="check"><input type="checkbox"> Child Growth</label>
+        <label class="check"><input type="checkbox"> Hair & Skin</label>
+        <label class="check"><input type="checkbox"> Better Digestion</label>
+        <label class="check"><input type="checkbox"> Healthy Ageing</label>
+        <label class="check"><input type="checkbox"> General Prevention</label>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Anything else D2D nutritionist should know?</label>
+      <textarea placeholder="Mention taste preferences, family issues, eating habits, children concerns etc."></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>What You Will Receive</h2>
+
+    <div class="checks">
+      <div class="check">✔ Family Health Risk Analysis</div>
+      <div class="check">✔ Nutrient Gap Mapping</div>
+      <div class="check">✔ Kitchen Quality Analysis</div>
+      <div class="check">✔ Smart Monthly D2D Supply Plan</div>
+      <div class="check">✔ Personalized Food Plate Suggestions</div>
+      <div class="check">✔ AI + Nutritionist Verified Recommendations</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <button class="btn btn-primary" onclick="saveDraft()">Save Draft</button>
+  <button class="btn btn-primary" onclick="submitForm()">Submit Assessment</button>
+</div>
+
+<script>
+
+let memberCount = 0;
+
+function addMember() {
+  memberCount++;
+
+  const container = document.getElementById('memberContainer');
+
+  const div = document.createElement('div');
+  div.className = 'member';
+
+  div.innerHTML = `
+
+    <div class="member-head">
+      <div class="member-title">Family Member #${memberCount}</div>
+      <button class="btn btn-danger" onclick="this.parentElement.parentElement.remove();updateProgress();">Remove</button>
+    </div>
+
+    <div class="grid-3">
+      <div class="row">
+        <label>Name</label>
+        <input type="text" placeholder="Full name">
+      </div>
+
+      <div class="row">
+        <label>Age</label>
+        <input type="number" placeholder="Age">
+      </div>
+
+      <div class="row">
+        <label>Gender</label>
+        <select>
+          <option>Select</option>
+          <option>Male</option>
+          <option>Female</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="row">
+        <label>Height (cm)</label>
+        <input type="number" placeholder="Height">
+      </div>
+
+      <div class="row">
+        <label>Weight (kg)</label>
+        <input type="number" placeholder="Weight">
+      </div>
+
+      <div class="row">
+        <label>Waist (inch)</label>
+        <input type="number" placeholder="Waist">
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Work / Activity Type</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox"> Student</label>
+        <label class="check"><input type="checkbox"> Homemaker</label>
+        <label class="check"><input type="checkbox"> Desk Job</label>
+        <label class="check"><input type="checkbox"> Business</label>
+        <label class="check"><input type="checkbox"> Labour Work</label>
+        <label class="check"><input type="checkbox"> Retired</label>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Common Symptoms or Problems</label>
+
+      <div class="checks">
+        <label class="check"><input type="checkbox"> Fatigue</label>
+        <label class="check"><input type="checkbox"> Hair Fall</label>
+        <label class="check"><input type="checkbox"> Acidity</label>
+        <label class="check"><input type="checkbox"> Poor Sleep</label>
+        <label class="check"><input type="checkbox"> Joint Pain</label>
+        <label class="check"><input type="checkbox"> Stress</label>
+        <label class="check"><input type="checkbox"> Constipation</label>
+        <label class="check"><input type="checkbox"> Weight Gain</label>
+        <label class="check"><input type="checkbox"> Low Energy</label>
+        <label class="check"><input type="checkbox"> Poor Focus</label>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Describe the biggest health concerns or discomforts of this person.</label>
+      <textarea placeholder="Example: Always tired after office, hair fall increasing, constipation for years, weak appetite etc."></textarea>
+    </div>
+
+  `;
+
+  container.appendChild(div);
+  updateProgress();
+}
+
+function updateProgress(){
+  const inputs = document.querySelectorAll('input, textarea, select');
+  let filled = 0;
+
+  inputs.forEach(input => {
+    if(input.type === 'checkbox' || input.type === 'radio'){
+      if(input.checked) filled++;
+    } else {
+      if(input.value.trim() !== '') filled++;
+    }
+  });
+
+  const progress = Math.min(100, Math.round((filled / 80) * 100));
+  document.getElementById('progressFill').style.width = progress + '%';
+}
+
+function saveDraft(){
+  alert('Draft saved locally. Integrate Firebase or backend database for permanent storage.');
+}
+
+function submitForm(){
+  alert('Assessment submitted successfully.\n\nNext Step:\nAI will analyze food habits, reports, symptoms and generate:\n\n• Family Health Scores\n• Nutrient Deficiency Risks\n• Smart Food Plate\n• Monthly D2D Supply Recommendations');
+}
+
+addMember();
+
+document.addEventListener('input', updateProgress);
+document.addEventListener('change', updateProgress);
+
+</script>
+
+</body>
+</html>
+
